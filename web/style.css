@@ -156,3 +156,17 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   .side.open{transform:none}
   .cadmain{position:relative;height:calc(100vh - 190px)}
 }
+
+/* PakerSoft: kontrast i czytelność sterowania */
+:root[data-theme="light"] { --acc:#1556a5; --mut:#475569; }
+:root[data-theme="light"] .btn.pri, :root[data-theme="light"] .vtab.on,
+:root[data-theme="light"] .seg button.on, :root[data-theme="light"] .chip.on { color:#fff; }
+@media (max-width:760px) {
+  .cadmain { min-width:0; overflow:clip; }
+  .side { visibility:hidden; pointer-events:none; }
+  .side.open { visibility:visible; pointer-events:auto; }
+  .cadbar { gap:8px; padding:8px 10px; }
+  .cadbar .btn { min-height:40px; }
+  .stage .empty { padding:16px; overflow-wrap:anywhere; }
+}
+@media (prefers-reduced-motion:reduce) { .side { transition:none; } }
