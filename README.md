@@ -1,5 +1,7 @@
 # CAD by Paker / CAD by Paker — otworzy każdy rysunek techniczny
 
+[English](README.en.md)
+
 Przeglądarka rysunków technicznych 2D z rodziny Paker. Otwiera wiele formatów w jednym programie – także kilka plików naraz jako nałożone warstwy.
 
 | Format | Rozszerzenia | Co działa |
