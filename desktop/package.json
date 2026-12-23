@@ -1,6 +1,6 @@
 {
   "name": "cad-by-paker",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "CAD by Paker — opens any technical drawing",
   "main": "main.js",
   "author": "PakerSoft (https://pakersoft.com)",
@@ -20,7 +20,7 @@
     "productName": "CAD by Paker",
     "files": [
       "main.js",
-      "preload.js",
+      "paker-folder.js", "preload.js",
       "app/**/*",
       "build/icon.png",
       "icon.png"

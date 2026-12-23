@@ -5,3 +5,4 @@ contextBridge.exposeInMainWorld('paker', {
   write: (token, data) => ipcRenderer.invoke('write', token, data),
 
 });
+contextBridge.exposeInMainWorld('pakerFolder', (a) => ipcRenderer.invoke('paker-folder', a));
