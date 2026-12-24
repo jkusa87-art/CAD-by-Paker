@@ -170,3 +170,23 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   .stage .empty { padding:16px; overflow-wrap:anywhere; }
 }
 @media (prefers-reduced-motion:reduce) { .side { transition:none; } }
+/* >>> telefon trzymany bokiem – standard Paker, wspolne/poziom.py */
+@media (orientation: landscape) and (max-height: 480px) and (min-width: 560px) {
+  header { height: 44px !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; padding-left: 10px !important; flex-wrap: nowrap !important; gap: 9px; align-items: center; }
+  header img.logo { width: 30px !important; height: 30px !important; flex: none; }
+  header h1 { font-size: 15px !important; line-height: 1.2 !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header small, header .brand p { font-size: 11px !important; line-height: 1.2 !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header > div:not(.sp):not(#paker-bar) { min-width: 0; }
+  .foot { display: none !important; }
+
+  header > div:not(.sp):not(#paker-bar) { max-width: 180px; }
+  .cadbar { position: fixed !important; z-index: 40; top: 0; right: 60px; max-width: calc(100vw - 302px); height: 44px; padding: 0 !important; margin: 0; border: 0 !important; background: none !important; display: flex; flex-wrap: nowrap !important; align-items: center; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+  html:has(#paker-fav) .cadbar { right: 104px; max-width: calc(100vw - 346px); }
+  .cadbar > * { flex: none; white-space: nowrap; }
+  .cadbar .mtab { height: 34px; padding: 0 11px !important; margin: 0 !important; border-radius: 8px !important; border: 1px solid transparent !important; }
+  .cadbar .mtab.on { background: var(--panel2, var(--card2, rgba(128,128,128,.18))) !important; border-color: var(--line, transparent) !important; }
+  .cadbar .mtab::after, .cadbar .mtab::before { display: none !important; }
+  #app { height: calc(100dvh - 32px); display: flex; flex-direction: column; overflow: hidden; }
+  .cadmain { flex: 1; min-height: 0 !important; height: auto !important; } .cadmain .stage { height: auto !important; min-height: 0 !important; flex: 1; } .cadmain .side { width: 34%; max-width: 300px; height: auto !important; max-height: none !important; }
+}
+/* <<< telefon trzymany bokiem */
