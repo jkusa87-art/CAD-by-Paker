@@ -47,17 +47,29 @@
           "run": "$ErrorActionPreference='Stop'\nif((node -p \"require('./package.json').version\") -ne '0.1.18'){throw 'Source version mismatch'}\nCopy-Item package.json review-original-package.json\nnode -e \"const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json'));p.devDependencies={...p.devDependencies,electron:'45.8.2','electron-builder':'26.18.0'};p.overrides={...p.overrides,tar:'8.1.12','semver@>=7.0.0 <=7.8.5':'7.8.6','@electron/universal':'3.0.6','minimatch@^10.2.5':'11.0.28'};fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n')\"\nif($LASTEXITCODE){throw 'Review pins failed'}\nnpm install --ignore-scripts --no-audit --no-fund\nif($LASTEXITCODE){throw 'Review lock resolution failed'}\nnpm ls electron electron-builder @electron/universal minimatch semver tar --all\nif($LASTEXITCODE){throw 'Invalid reviewed dependency graph'}\nnpm ci --no-audit --no-fund\nif($LASTEXITCODE){throw 'Dependency installation failed'}\nnpm audit --omit=dev --audit-level=low --json | Set-Content -Encoding UTF8 review-audit-prod.json\n$p=$LASTEXITCODE\nnpm audit --audit-level=low --json | Set-Content -Encoding UTF8 review-audit-all.json\n$a=$LASTEXITCODE\n$report=Get-Content review-audit-all.json -Raw|ConvertFrom-Json\n$report.metadata.vulnerabilities|ConvertTo-Json -Compress|Write-Host\nif($report.vulnerabilities){$report.vulnerabilities.PSObject.Properties|ForEach-Object{Write-Host (\"Advisory: \"+$_.Name+\" severity=\"+$_.Value.severity+\" range=\"+$_.Value.range)}}\nif($p -or $a){throw 'Audit failed'}\nif((node -p \"require('electron/package.json').version\") -ne '45.8.2'){throw 'Electron runtime mismatch'}"
         },
         {
+          "name": "Package original app license and notice documents",
+          "shell": "pwsh",
+          "working-directory": "desktop",
+          "run": "$ErrorActionPreference='Stop'\nforeach($n in @('LICENSE.txt','NOTICE.md','PRIVACY.md')) { if(!(Test-Path -LiteralPath (Join-Path '..' $n) -PathType Leaf)){throw \"Missing original document $n\"} }\n@'\nconst fs=require('fs');\nconst p=JSON.parse(fs.readFileSync('package.json','utf8'));\nif(p.build.extraResources!==undefined) throw new Error('Review existing extraResources before replacing');\np.build.extraResources=[{from:'..',to:'licenses',filter:['LICENSE.txt','NOTICE.md','PRIVACY.md']}];\nfs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n');\n'@ | Set-Content -Encoding utf8 review-license-stage.cjs\nnode review-license-stage.cjs\nif($LASTEXITCODE){throw 'License resource stage failed'}"
+        },
+        {
           "name": "Build Windows review layout without signing or publishing",
           "shell": "pwsh",
           "working-directory": "desktop",
           "run": "$ErrorActionPreference='Stop'\nnpm run dist:win -- --publish never\nif($LASTEXITCODE){throw 'Builder failed'}\n$exe='dist/win-unpacked/CAD by Paker.exe'\nif(!(Test-Path $exe)){throw 'Missing Windows executable'}\nGet-FileHash $exe -Algorithm SHA256|ConvertTo-Json|Set-Content review-exe.json\nGet-ChildItem dist/win-unpacked -File -Recurse|ForEach-Object{$_.FullName.Substring((Resolve-Path dist/win-unpacked).Path.Length+1)}|Set-Content review-files.txt\n$profile=Join-Path $env:RUNNER_TEMP 'CAD-isolated-profile'\n$proc=Start-Process (Resolve-Path $exe).Path -ArgumentList ('--user-data-dir=\"'+$profile+'\"') -PassThru\ntry {\n  Start-Sleep -Seconds 10\n  $proc.Refresh()\n  if($proc.HasExited){throw \"Review executable exited before startup\"}\n  Write-Host \"Review executable remains running; no user files or destructive operations tested.\"\n} finally {\n  if(!$proc.HasExited){$null=$proc.CloseMainWindow(); Start-Sleep -Seconds 2; $proc.Refresh(); if(!$proc.HasExited){Stop-Process -Id $proc.Id -Force}}\n}"
         },
         {
+          "name": "Verify actual Windows layout license copies and archive evidence",
+          "shell": "pwsh",
+          "working-directory": "desktop",
+          "run": "$ErrorActionPreference='Stop'\n$root='dist/win-unpacked'\n$out='review-license-files'\nNew-Item -ItemType Directory -Force $out | Out-Null\n$records=@()\nforeach($n in @('LICENSE.txt','NOTICE.md','PRIVACY.md')){\n  $original=Join-Path '..' $n\n  $installed=Join-Path (Join-Path $root 'resources/licenses') $n\n  if(!(Test-Path -LiteralPath $installed -PathType Leaf)){throw \"Packaged document missing $n\"}\n  $a=(Get-FileHash -LiteralPath $original -Algorithm SHA256).Hash\n  $b=(Get-FileHash -LiteralPath $installed -Algorithm SHA256).Hash\n  if($a -ne $b){throw \"Original and packaged document differ: $n\"}\n  Copy-Item -LiteralPath $installed -Destination (Join-Path $out $n)\n  $records+=@{name=$n;sourceSha256=$a;packagedSha256=$b;bytes=(Get-Item -LiteralPath $installed).Length}\n}\nforeach($n in @('LICENSE.electron.txt','LICENSES.chromium.html')){\n  $installed=Join-Path $root $n\n  if(!(Test-Path -LiteralPath $installed -PathType Leaf) -or (Get-Item -LiteralPath $installed).Length -lt 100){throw \"Runtime license missing or empty $n\"}\n  Copy-Item -LiteralPath $installed -Destination (Join-Path $out $n)\n  $records+=@{name=$n;packagedSha256=(Get-FileHash -LiteralPath $installed -Algorithm SHA256).Hash;bytes=(Get-Item -LiteralPath $installed).Length}\n}\n$records | ConvertTo-Json -Depth 4 | Set-Content -Encoding utf8 review-license-hashes.json\nWrite-Host 'Original app documents and runtime license files verified in review layout; MSIX and source-distribution clearance still required.'"
+        },
+        {
           "uses": "actions/upload-artifact@v4",
           "if": "always()",
           "with": {
             "name": "cad-store-preflight-evidence",
-            "path": "desktop/review-*.json\ndesktop/review-files.txt\ndesktop/package.json\ndesktop/package-lock.json\nLICENSE.txt\nNOTICE.md\nPRIVACY.md",
+            "path": "desktop/review-*.json\ndesktop/review-files.txt\ndesktop/package.json\ndesktop/package-lock.json\nLICENSE.txt\nNOTICE.md\nPRIVACY.md\ndesktop/review-license-files/*",
             "if-no-files-found": "warn",
             "retention-days": 7
           }
