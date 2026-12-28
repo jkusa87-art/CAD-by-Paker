@@ -25,6 +25,7 @@ Always the latest version. Free, no account needed.
 | System | File |
 |---|---|
 | **Windows 10 and 11** | [`CAD-Windows.exe`](https://github.com/jkusa87-art/CAD-by-Paker/releases/latest/download/CAD-Windows.exe) |
+| **Windows 7, 8.1 and 32-bit computers** (test version) | [`CAD-Windows7.exe`](https://github.com/jkusa87-art/CAD-by-Paker/releases/latest/download/CAD-Windows7.exe) – not checked on a real Windows 7 |
 | **Android** | [`CAD-Android.apk`](https://github.com/jkusa87-art/CAD-by-Paker/releases/latest/download/CAD-Android.apk) |
 | **Linux** | [`CAD-Linux.AppImage`](https://github.com/jkusa87-art/CAD-by-Paker/releases/latest/download/CAD-Linux.AppImage) |
 
