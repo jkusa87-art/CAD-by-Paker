@@ -6,7 +6,7 @@
    Program z własnym zapisem ustawienia podaje trzeci argument { get, set }. */
 const { app, ipcMain, dialog, shell, BrowserWindow } = require('electron');
 const fs = require('fs'), path = require('path');
-module.exports = function (pl, en, own) {
+module.exports = function (pl, en, own, authorize) {
   const file = () => path.join(app.getPath('userData'), 'paker-folder.json');
   const read = () => { try { const o = JSON.parse(fs.readFileSync(file(), 'utf8')); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } };
   const write = (o) => { try { fs.mkdirSync(path.dirname(file()), { recursive: true }); fs.writeFileSync(file(), JSON.stringify(o)); } catch (e) { /* tylko do odczytu */ } };
@@ -21,7 +21,7 @@ module.exports = function (pl, en, own) {
   /* dla programów, które zapisują jak strona (a.download): okno „Zapisz jako” zaczyna w folderze zapisu */
   saveDir.downloads = (ses) => ses.on('will-download', (e, item) => item.setSaveDialogOptions({ defaultPath: path.join(saveDir(), item.getFilename()) }));
   saveDir.current = current; saveDir.standard = standard;
-  const local = (e) => { const u = e.senderFrame ? e.senderFrame.url : ''; return !/^https?:/i.test(u) || /^https?:\/\/(127\.0\.0\.1|localhost)[:/]/i.test(u); };
+  const local = (e) => { try { return typeof authorize === 'function' && authorize(e) === true; } catch { return false; } };
   const state = () => ({ dir: current(), standard: !chosen() || chosen() === standard() });
   ipcMain.handle('paker-folder', async (e, act) => {
     if (!local(e)) return null;
