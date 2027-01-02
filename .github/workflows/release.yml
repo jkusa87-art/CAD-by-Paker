@@ -187,6 +187,11 @@ jobs:
             [[ "$old_code" =~ ^[0-9]+$ && "$code" -gt "$old_code" ]]
             echo 'Android signing certificate and increasing versionCode match.'
           fi
+      - name: Brak pamięci w telefonie (emulator)
+        timeout-minutes: 20
+        run: |
+          rm -f "$RUNNER_TEMP/paker.keystore"
+          bash tests/silnik-emulator.sh CAD-Android.apk io.github.jkusa87art.cad io.github.jkusa87art.cad.MainActivity
       - if: env.UNSIGNED_APK != 'true'
         uses: actions/upload-artifact@v4
         with: { name: android, path: CAD-Android.apk, if-no-files-found: error }
