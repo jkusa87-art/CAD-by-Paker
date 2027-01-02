@@ -4,7 +4,7 @@ ManifestDPIAware true
 !define APPNAME "CAD by Paker"
 !define EXE "CAD by Paker.exe"
 !ifndef VERSION
-  !define VERSION "0.1.23"
+  !define VERSION "0.1.24"
 !endif
 !ifndef SRCDIR
   !define SRCDIR "dist\win-unpacked"
